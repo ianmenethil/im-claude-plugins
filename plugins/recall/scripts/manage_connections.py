@@ -253,7 +253,7 @@ def config(conn: sqlite3.Connection, session_id: str, key: str,
     Session-metadata keys (written to ``sessions.metadata`` JSON blob via
     set_session_config()):
         auto_highlight     — bool; auto-detect highlights from responses.
-        skill_enabled      — bool; whether the recall skill is active.
+        skill_enabled      — bool; whether the recall skill is active (default: true).
         auto_run_highlight — bool; auto-run the highlight command.
         detection_signals  — string; comma-separated detection signal list.
 

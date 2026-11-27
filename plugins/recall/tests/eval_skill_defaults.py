@@ -239,7 +239,7 @@ class TestDetectionSignalsString(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestSkillGateLogic(unittest.TestCase):
-    """Simulate the skill_enabled gate: `if not get_session_config(...)`."""
+    """Simulate the skill_enabled gate: `if get_session_config(...) is False`."""
 
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
@@ -252,12 +252,12 @@ class TestSkillGateLogic(unittest.TestCase):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def _skill_is_disabled(self, session_id: str) -> bool:
-        """Replicate: if not get_session_config(..., 'skill_enabled')."""
-        return not get_session_config(self.conn, session_id, 'skill_enabled')
+        """Replicate: if get_session_config(..., 'skill_enabled') is False."""
+        return get_session_config(self.conn, session_id, 'skill_enabled') is False
 
-    def test_gate_blocks_when_not_set(self):
-        """Gate evaluates to True (skill disabled) when skill_enabled is unset."""
-        self.assertTrue(self._skill_is_disabled('sess-gate'))
+    def test_gate_passes_when_not_set(self):
+        """Gate evaluates to False (skill enabled) when skill_enabled is unset: on by default."""
+        self.assertFalse(self._skill_is_disabled('sess-gate'))
 
     def test_gate_blocks_when_set_to_false(self):
         """Gate evaluates to True (skill disabled) when skill_enabled is False."""
@@ -277,8 +277,8 @@ class TestSkillGateLogic(unittest.TestCase):
         self.assertTrue(self._skill_is_disabled('sess-gate'))
 
     def test_gate_blocks_on_nonexistent_session(self):
-        """Gate evaluates to True for a session that doesn't exist (None is falsy)."""
-        self.assertTrue(not get_session_config(self.conn, 'ghost-sess', 'skill_enabled'))
+        """Gate evaluates to False (skill enabled) for a session that doesn't exist (None means on)."""
+        self.assertIsNot(get_session_config(self.conn, 'ghost-sess', 'skill_enabled'), False)
 
 
 # ---------------------------------------------------------------------------
@@ -380,7 +380,7 @@ class TestSkillMdConfigGate(unittest.TestCase):
         gate_patterns = [
             'gated',
             'check whether the user has enabled',
-            'If not enabled, do nothing',
+            'unless `skill_enabled` is explicitly false',
             'before taking any proactive action',
         ]
         found = any(p.lower() in self.text.lower() for p in gate_patterns)
@@ -388,10 +388,13 @@ class TestSkillMdConfigGate(unittest.TestCase):
                         "SKILL.md must contain gating language instructing Claude to "
                         "check skill_enabled before taking proactive action")
 
-    def test_skill_enabled_true_shown_as_enablement_command(self):
-        """/recall config skill_enabled true must appear as the enable command."""
-        self.assertIn('/recall config skill_enabled true', self.text,
-                      "SKILL.md must show '/recall config skill_enabled true' as the enable command")
+    def test_skill_enabled_false_shown_as_disable_command(self):
+        """/recall config skill_enabled false must appear as the way to turn the skill off."""
+        self.assertIn('/recall config skill_enabled false', self.text,
+                      "SKILL.md must show '/recall config skill_enabled false' as the disable command")
+
+    def test_skill_documented_as_on_by_default(self):
+        self.assertIn('on by default', self.text.lower())
 
 
 # ---------------------------------------------------------------------------

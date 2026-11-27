@@ -37,7 +37,7 @@ from highlight import auto_detect_highlights
 # Proactive recall suggestion — the deterministic counterpart to the skill's
 # "explicit context-loss" detection. Running it from the hook means it fires
 # every time the pattern appears, instead of depending on the model noticing.
-# Gated on the per-session skill_enabled config (opt-in, default off).
+# On by default; only an explicit skill_enabled=false for the session turns it off.
 # ---------------------------------------------------------------------------
 
 _CONTEXT_LOSS_PATTERNS = [re.compile(p, re.IGNORECASE) for p in (
@@ -54,11 +54,11 @@ _CONTEXT_LOSS_PATTERNS = [re.compile(p, re.IGNORECASE) for p in (
 
 def _maybe_suggest_recall(conn, session_id, user_prompt):
     """Return a recall suggestion when the prompt shows an explicit context-loss
-    signal AND the recall-assistant skill is enabled for this session, else None.
+    signal AND the recall-assistant skill is not explicitly disabled for this session, else None.
     """
     if not user_prompt:
         return None
-    if not get_session_config(conn, session_id, 'skill_enabled'):
+    if get_session_config(conn, session_id, 'skill_enabled') is False:
         return None
     if any(p.search(user_prompt) for p in _CONTEXT_LOSS_PATTERNS):
         return ("[Recall] That sounds like earlier context — you can run "

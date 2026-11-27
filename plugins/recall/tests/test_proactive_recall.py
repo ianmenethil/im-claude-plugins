@@ -4,7 +4,7 @@
 The recall-assistant skill's "explicit context-loss" detection relied on the
 model noticing phrases like "didn't we discuss..." — which it did only
 sometimes. Move that one signal into the UserPromptSubmit hook so it fires
-deterministically, gated on skill_enabled (still opt-in, default off).
+deterministically. On by default; only an explicit skill_enabled=false turns it off.
 """
 
 import shutil
@@ -28,11 +28,14 @@ class TestProactiveRecallSuggestion(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def _enable_skill(self, session_id):
+    def _set_skill_enabled(self, session_id, value):
         conn = get_connection(self.db_path)
-        set_session_config(conn, session_id, 'skill_enabled', True)
+        set_session_config(conn, session_id, 'skill_enabled', value)
         conn.commit()
         conn.close()
+
+    def _enable_skill(self, session_id):
+        self._set_skill_enabled(session_id, True)
 
     def _run(self, session_id, prompt):
         return run_hook(
@@ -40,6 +43,11 @@ class TestProactiveRecallSuggestion(unittest.TestCase):
              'cwd': '/tmp/projP'},
             db_path=self.db_path,
         )
+
+    def test_suggests_recall_on_context_loss_by_default(self):
+        self._run('s0', 'hello')          # skill_enabled never set
+        result = self._run('s0', "wait, didn't we already discuss the cache fix?")
+        self.assertIn('[Recall]', result['hookSpecificOutput']['additionalContext'])
 
     def test_suggests_recall_on_context_loss_when_enabled(self):
         self._run('s1', 'hello')          # create the session row
@@ -52,8 +60,14 @@ class TestProactiveRecallSuggestion(unittest.TestCase):
         self.assertIn('recall', ctx.lower())
 
     def test_no_suggestion_when_skill_disabled(self):
-        self._run('s2', 'hello')          # skill_enabled defaults to false
+        self._run('s2', 'hello')
+        self._set_skill_enabled('s2', False)
         result = self._run('s2', "didn't we already discuss this earlier?")
+        self.assertEqual(result, {})
+
+    def test_no_suggestion_on_ordinary_prompt_by_default(self):
+        self._run('s4', 'hello')
+        result = self._run('s4', 'please add a unit test for the parser')
         self.assertEqual(result, {})
 
     def test_no_suggestion_on_ordinary_prompt_when_enabled(self):
