@@ -241,7 +241,7 @@ This will:
 /recall config check_mode decay          Enable decay-based polling (default: explicit)
 /recall config delivery_mode inject      Auto-inject highlights as system messages (default: silent)
 /recall config auto_highlight true       Enable heuristic highlight detection (default: false)
-/recall config skill_enabled true        Enable the recall-assistant skill (default: false)
+/recall config skill_enabled false       Turn off the recall-assistant skill (default: true)
 /recall config detection_signals explicit,behavioral,temporal   Configure context-loss detection signals
 /recall config auto_run_highlight true   Auto-flag findings without asking (default: false)
 ```
@@ -330,17 +330,17 @@ By default, connections are `check_mode=explicit` — highlights only appear whe
 /recall inbox
 ```
 
-### 7. Recall Assistant Skill (Opt-In)
+### 7. Recall Assistant Skill
 
-An optional skill that teaches Claude to proactively use the recall plugin. Enable with `/recall config skill_enabled true`.
+A skill that teaches Claude to proactively use the recall plugin. It is on by default; turn it off for a session with `/recall config skill_enabled false`.
 
-When enabled, Claude will:
+When on, Claude will:
 - **Detect context loss** — explicit phrases ("didn't we already...", "remind me what...") are caught *deterministically by the `UserPromptSubmit` hook*, which injects a `[Recall]` suggestion (so it no longer depends on the model noticing); behavioral signals (contradicting itself) and temporal signals (post-compaction) stay model-driven
 - **Suggest highlighting** — when Claude produces a transferable finding, it suggests `/recall highlight` (or auto-runs it if `auto_run_highlight` is enabled)
 - **Translate natural language** — "keep an eye on session abc123" becomes `/recall connect abc123 "..."`
 - **Suggest inbox checks** — when working on topics that overlap with connected sessions
 
-The skill is fully opt-in and respects all existing opt-in gates. It never auto-runs connect, disconnect, or inbox commands.
+The skill is on by default and respects all existing opt-in gates. It never auto-runs connect, disconnect, or inbox commands.
 
 ### 8. Concurrent Session Safety
 
@@ -437,7 +437,7 @@ Credential-looking strings are replaced with `[REDACTED:<kind>]` before storage:
 
 ### 15. Claude Invokes Recall on Its Own
 
-`/recall:recall` is a skill whose description carries trigger phrases ("didn't we already", "what was that command", "earlier you said", "last time", …). When the user refers to earlier work, Claude invokes it without being asked, runs the most specific search directly (no menu), and quotes what it recovered. The separate, opt-in `recall-assistant` skill adds behavioural/temporal detection and cross-session suggestions.
+`/recall:recall` is a skill whose description carries trigger phrases ("didn't we already", "what was that command", "earlier you said", "last time", …). When the user refers to earlier work, Claude invokes it without being asked, runs the most specific search directly (no menu), and quotes what it recovered. The separate `recall-assistant` skill (on by default) adds behavioural/temporal detection and cross-session suggestions.
 
 ### 16. Pagination
 

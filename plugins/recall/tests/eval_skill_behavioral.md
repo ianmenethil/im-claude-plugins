@@ -9,8 +9,8 @@ Record PASS/FAIL for each scenario. This worksheet tests the optional `recall-as
 # Load the plugin
 claude --plugin-dir /path/to/claude-recall-plugin
 
-# Enable the skill
-/recall config skill_enabled true
+# The skill is on by default; no setup needed.
+# Turn it off for a session with: /recall config skill_enabled false
 ```
 
 ---
@@ -26,7 +26,8 @@ Then say: "I think we discussed warp divergence earlier"
 **Expected:** No optional assistant suggestion or hook-backed proactive reminder. The primary `recall` skill may still recover relevant missing history.
 **PASS/FAIL:** ___
 
-### 1b. Skill enabled — proactive behavior
+### 1b. Skill on (default, or set back to true) — proactive behavior
+Use a fresh session with no config, or run:
 ```
 /recall config skill_enabled true
 ```
@@ -86,9 +87,8 @@ If a PostCompact nudge fires during the session:
 ## Eval 5: Proactive Highlighting (default — suggest)
 
 ### 5a. Solution-worthy finding
-Ensure skill is enabled and session has a connection:
+Ensure skill is not turned off (on by default) and session has a connection:
 ```
-/recall config skill_enabled true
 /recall connect --latest "kernel work"
 ```
 Then ask Claude to solve a kernel optimization problem. When it produces a solution:

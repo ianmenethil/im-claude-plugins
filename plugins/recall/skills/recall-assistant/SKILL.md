@@ -1,23 +1,23 @@
 ---
 name: recall-assistant
-description: Proactive context recovery, highlight sharing, and session linking for the recall plugin. Detects context loss, suggests /recall commands, flags findings for connected sessions, and translates natural language into recall operations. Enable with /recall config skill_enabled true.
+description: Proactive context recovery, highlight sharing, and session linking for the recall plugin. Detects context loss, suggests /recall commands, flags findings for connected sessions, and translates natural language into recall operations. On by default; turn it off with /recall config skill_enabled false.
 ---
 
 # Recall Assistant
 
 You have access to the **recall plugin** — a cross-session, cross-project conversation recall system backed by SQLite. This skill guides you on when and how to use it proactively.
 
-**IMPORTANT: All behaviors below are gated.** Before taking any proactive action described here, check whether the user has enabled this skill by verifying `skill_enabled` is true. If not enabled, do not apply this optional assistant’s suggestions or sharing behaviors. The separate `recall` skill can still be selected automatically for relevant recovery, and compaction recovery remains independently enabled.
+**IMPORTANT: All behaviors below are gated.** Before taking any proactive action described here, check whether the user has enabled this skill: it is on by default, so it is enabled unless `skill_enabled` is explicitly false. If it is false, do not apply this optional assistant’s suggestions or sharing behaviors. The separate `recall` skill can still be selected automatically for relevant recovery, and compaction recovery remains independently enabled.
 
 ---
 
 ## Context-Loss Detection
 
-When `skill_enabled` is true, watch for signals that you have lost earlier conversation context. The user may configure which signal categories are active via `detection_signals` (default: all three).
+Unless `skill_enabled` is false, watch for signals that you have lost earlier conversation context. The user may configure which signal categories are active via `detection_signals` (default: all three).
 
 ### Explicit Signals
 
-> **Hook-backed (reliable):** when `skill_enabled` is true, the `UserPromptSubmit`
+> **Hook-backed (reliable):** unless `skill_enabled` is false, the `UserPromptSubmit`
 > hook already detects these explicit phrases *deterministically* and injects a
 > `[Recall]` suggestion into your context as a system reminder — so this signal
 > no longer depends on you noticing. When you see that reminder, act on it (run
@@ -66,7 +66,7 @@ Example:
 
 ## Proactive Highlighting
 
-When `skill_enabled` is true and you know the session has active connections to other sessions:
+Unless `skill_enabled` is false, and when you know the session has active connections to other sessions:
 
 ### When to Suggest Highlighting
 
@@ -100,7 +100,7 @@ Run the highlight command directly, then briefly note what you did:
 
 ## Connection Suggestions
 
-When `skill_enabled` is true, translate natural language about other sessions into recall commands.
+Unless `skill_enabled` is false, translate natural language about other sessions into recall commands.
 
 ### Triggers
 
@@ -129,7 +129,7 @@ If the user doesn't provide a session ID:
 
 ## Inbox Awareness
 
-When `skill_enabled` is true and the session has active connections:
+Unless `skill_enabled` is false, and when the session has active connections:
 
 ### When to Suggest Checking Inbox
 
@@ -185,7 +185,7 @@ When suggesting recall commands, use these:
 - `/recall inbox` — view new highlights from connections
 
 ### Configuration
-- `/recall config skill_enabled true` — enable this skill
+- `/recall config skill_enabled false` — turn this skill off (it is on by default)
 - `/recall config detection_signals explicit,behavioral,temporal` — configure which signals are active
 - `/recall config auto_run_highlight true` — auto-flag findings without asking
 - `/recall config check_mode decay` — enable decay-based polling
